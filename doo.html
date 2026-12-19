@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOO SYSTEM 0.5</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle,#174d87,#020611 80%);
+ color:white;font-family:Arial,sans-serif
+}
+main{
+ width:92%;max-width:700px;padding:28px;
+ background:#071629;border:1px solid #168cff;
+ border-radius:20px;text-align:center;
+ box-shadow:0 0 40px #007bff66
+}
+h1{font-size:65px;color:#55baff;letter-spacing:12px;margin:10px}
+.item{
+ padding:17px;margin:9px;background:#102b48;
+ border-radius:10px;font-size:18px
+}
+.selected{background:#087cff;outline:2px solid white}
+#status{color:#67d9ff;margin:20px;min-height:24px}
+button{
+ padding:14px;background:#087cff;color:white;
+ border:0;border-radius:10px;font-size:16px
+}
+small{color:#7898b9}
+</style>
+</head>
+<body>
+<main>
+<h1>DOO</h1>
+<p>PLAYSTATION TOOLKIT</p>
+<small>BETA 0.5 | TARGET 14.04</small>
+<div id="status">● SYSTEM READY</div>
+<div id="menu"></div>
+<p><small>↑ ↓ MOVE | X SELECT</small></p>
+<button onclick="select()">SELECT</button>
+</main>
+
+<script>
+const items=[
+ "HOME",
+ "DOWNLOAD DOO",
+ "SYSTEM CHECK",
+ "SETTINGS",
+ "ABOUT DOO"
+];
+
+let selected=0;
+let oldX=false,oldUp=false,oldDown=false;
+
+function status(t){
+ document.getElementById("status").textContent=t;
+}
+
+function render(){
+ document.getElementById("menu").innerHTML=
+ items.map((v,i)=>`
+ <div class="item ${i===selected?'selected':''}">
+ ${i===selected?'➜ ':''}${v}
+ </div>`).join("");
+}
+
+function select(){
+ switch(selected){
+ case 0:
+  status("WELCOME TO DOO!");
+  break;
+ case 1:
+  downloadDOO();
+  break;
+ case 2:
+  status("BROWSER READY | FIRMWARE NOT VERIFIED");
+  break;
+ case 3:
+  status("SETTINGS COMING SOON");
+  break;
+ case 4:
+  status("DOO SYSTEM BETA 0.5");
+  break;
+ }
+}
+
+function downloadDOO(){
+ status("OPENING DOO DOWNLOAD...");
+
+ // Google Sites daxilində yerləşdirilmiş
+ // faylın ünvanını buraya yazmaq lazımdır.
+ const fileURL = "https://YOUR-HOST/DOO-BETA-0.5.txt";
+
+ if(fileURL.includes("YOUR-HOST")){
+   status("DOWNLOAD FILE URL NOT CONFIGURED");
+   return;
+ }
+
+ window.location.href=fileURL;
+}
+
+function gamepadLoop(){
+ const pads=navigator.getGamepads?.()||[];
+ const pad=Array.from(pads).find(p=>p&&p.connected);
+
+ if(pad){
+  let x=!!pad.buttons[0]?.pressed;
+  let up=!!pad.buttons[12]?.pressed;
+  let down=!!pad.buttons[13]?.pressed;
+
+  if(x&&!oldX)select();
+
+  if(up&&!oldUp){
+   selected=(selected+items.length-1)%items.length;
+   render();
+  }
+
+  if(down&&!oldDown){
+   selected=(selected+1)%items.length;
+   render();
+  }
+
+  oldX=x;oldUp=up;oldDown=down;
+ }
+
+ requestAnimationFrame(gamepadLoop);
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowDown"){
+  selected=(selected+1)%items.length;
+  render();
+ }
+ if(e.key==="ArrowUp"){
+  selected=(selected+items.length-1)%items.length;
+  render();
+ }
+ if(e.key==="Enter")select();
+});
+
+render();
+gamepadLoop();
+</script>
+</main>
+</body>
+</html>
